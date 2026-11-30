@@ -244,12 +244,23 @@ run-backend.cmd
 **These scripts expect `.tools\jdk-17.0.21+9` to exist**, which is local to the original
 developer's machine and is *not* uploaded to GitHub — on another PC use Option A or B.
 
+The easiest way on Windows is the **SchoHub** shortcut on the Desktop (or
+`open-schohub.cmd`): it starts the server in the background only if it is not already
+running, waits for it to answer, then opens **http://localhost:8080** in the browser.
+
 ### Starting automatically at Windows login (developer machine only)
 
 `start-schohub-hidden.vbs` starts the site with no console window and writes its output
 to `logs\autostart.log`; a shortcut in the Windows Startup folder runs it at log-in.
 `stop-schohub.cmd` (or the **Stop SchoHub** Desktop shortcut) stops only the SchoHub
 process listening on port 8080.
+
+Once started, the server is an ordinary background Java process: it does not depend on
+an editor, an IDE or any other program staying open. It keeps serving
+**http://localhost:8080** until it is stopped with `stop-schohub.cmd`, the computer is
+shut down, or the process is ended. If the browser shows "This site can't be reached",
+the server is simply not running — double-click the Desktop **SchoHub** shortcut and
+reload the page.
 
 ### First use on a new computer
 
@@ -474,6 +485,7 @@ SchoHub/
   pom.xml                   Maven build file
   run-backend.cmd / .sh     Start the server
   start-offline.cmd / .sh   Start with the bundled JDK and Maven only
+  open-schohub.cmd          Open the site, starting the server first if needed
   stop-schohub.cmd          Stop the server
   start-schohub-hidden.vbs  Hidden start-up launcher (Windows Startup shortcut)
   edit-database.cmd         Menu tool that edits the accounts in the database

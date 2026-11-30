@@ -5,6 +5,13 @@ cd /d "%ROOT%"
 set "JAVA_HOME=%ROOT%.tools\jdk-17.0.21+9"
 set "JAR=%ROOT%target\schohub-backend-1.0.0.jar"
 
+rem If SchoHub is already serving, do not start a second copy on the same port.
+curl -s -o nul --max-time 3 http://127.0.0.1:8080/api/health
+if not errorlevel 1 (
+  echo SchoHub is already running. Open http://localhost:8080 in your browser.
+  exit /b 0
+)
+
 if not exist "%JAVA_HOME%\bin\java.exe" (
   echo Bundled JDK not found at "%JAVA_HOME%"
   echo Edit JAVA_HOME in this script, or install JDK 17.
