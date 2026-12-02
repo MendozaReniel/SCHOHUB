@@ -31,13 +31,13 @@ if not exist "%DBFILE%" (
 )
 
 rem ---------------------------------------------------------------- Java
-set "JAVA=%ROOT%.tools\jdk-17.0.21+9\bin\java.exe"
-if not exist "%JAVA%" set "JAVA=java"
-"%JAVA%" -version >nul 2>&1
-if errorlevel 1 (
+call "%ROOT%find-java.cmd"
+set "JAVA=%JAVA_EXE%"
+if not defined JAVA (
   echo.
-  echo   [x] Java was not found.
-  echo       Install JDK 17, or keep the .tools folder in this project.
+  echo   [x] Java 17 or newer was not found.
+  echo       Run install-jdk.cmd in this folder, or install JDK 17 from
+  echo       https://adoptium.net/ and run this again.
   echo.
   pause
   exit /b 1

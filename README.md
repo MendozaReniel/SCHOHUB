@@ -164,7 +164,7 @@ and both are validated again on the server.
 | Utilities | **Lombok** | Getters, setters and constructors for model classes |
 | Frontend | **HTML5, CSS3, JavaScript (ES modules)** | Six pages, one shared stylesheet, one script per page |
 | Frontend storage | **Browser `localStorage`** | Keeps the session token between visits |
-| Tooling | Bundled **JDK 17 + Maven 3.9.9** in `.tools/`, Windows batch/VBS launchers | Runs offline without installing anything |
+| Tooling | **Maven wrapper** (`mvnw`), Windows batch/VBS launchers, optional portable **JDK 17** in `.tools/` | One command on a brand-new PC: the launchers find Java or fetch it once |
 
 No external CDN, web font or npm build step is used — the site works with no internet
 connection once the jar is built.
@@ -209,18 +209,23 @@ School year / section: 1st sem SY 2026-2027 / IT-2114
 - **Apache Maven 3.6+** if you want to build from source.
 - A modern browser (Chrome, Edge or Firefox).
 
-### Option A — Run from source with Maven (recommended for groupmates)
+### Option A — Run from source (recommended for groupmates)
 
 ```bash
 git clone https://github.com/<your-username>/<your-repo>.git
 cd <your-repo>
-mvn spring-boot:run
+mvnw spring-boot:run            # Windows: mvnw.cmd spring-boot:run
 ```
 
 Then open **http://localhost:8080**.
 
-The first run downloads the dependencies from Maven Central, so it needs an internet
-connection; later runs work offline.
+Maven does **not** have to be installed — `mvnw` downloads the correct Maven version
+on the first run. The dependencies come from Maven Central as well, so the first run
+needs an internet connection; later runs work offline.
+
+You still need a **JDK 17 or newer** on the machine. If Windows has none (or only an
+old Java 8), run `install-jdk.cmd` once: it downloads a portable JDK 17 into `.tools/`
+and changes nothing else on the PC.
 
 ### Option B — Run the prebuilt jar (no Maven needed)
 
@@ -233,16 +238,28 @@ java -jar schohub-backend-1.0.0.jar
 ### Option C — The launchers included in this project
 
 ```bash
-# Windows — builds and runs with the bundled JDK 17 and Maven in .tools\
+# Windows — builds and runs from source
 run-backend.cmd
 
 # Git Bash / macOS / Linux
 ./run-backend.sh
 ```
 
-`start-offline.cmd` / `./start-offline.sh` start the already-built jar without Maven.
-**These scripts expect `.tools\jdk-17.0.21+9` to exist**, which is local to the original
-developer's machine and is *not* uploaded to GitHub — on another PC use Option A or B.
+`start-offline.cmd` / `./start-offline.sh` start the already-built jar. On a PC that
+has never run the project they now handle everything themselves:
+
+1. `find-java.cmd` looks for a JDK 17+ in `.tools\`, then `JAVA_HOME`, then `PATH`.
+2. If none is found, `install-jdk.cmd` offers to download a portable JDK 17 into
+   `.tools\` (about 190 MB, once, needs internet).
+3. If `target\schohub-backend-1.0.0.jar` is missing, the Maven wrapper builds it.
+
+So a groupmate can clone or download the ZIP, double-click `open-schohub.cmd`, and the
+site opens in the browser. The `.tools\` folder itself is still **not** uploaded to
+GitHub - it is created on each PC that needs it.
+
+> Downloading the repository as a **ZIP** works the same as cloning. `.gitattributes`
+> keeps the `.cmd` files in Windows (CRLF) line endings, because batch files with
+> Unix line endings break on labels and `goto`.
 
 The easiest way on Windows is the **SchoHub** shortcut on the Desktop (or
 `open-schohub.cmd`): it starts the server in the background only if it is not already
@@ -478,13 +495,17 @@ The repository follows the required GitHub layout: `src/`, `docs/`, `screenshots
 SchoHub/
   src/                      All program source code (Java + web pages)
   docs/
-    Project-Proposal.pdf    Project proposal (introduction, objectives, scope, flow)
+    SchoHub.pdf              Project proposal — team, project info, Java/OOP concepts,
+                            proposed classes, program flow, schedule, limitations
     UML-Diagram.png         UML class diagram of the system
   screenshots/              Screenshots used in section 11
   README.md                 This documentation
   pom.xml                   Maven build file
-  run-backend.cmd / .sh     Start the server
-  start-offline.cmd / .sh   Start with the bundled JDK and Maven only
+  mvnw / mvnw.cmd           Maven wrapper (no Maven installation needed)
+  find-java.cmd             Finds any JDK 17+ and exports JAVA_HOME / JAVA_EXE
+  install-jdk.cmd           One-time portable JDK 17 download into .tools\
+  run-backend.cmd / .sh     Build and start the server from source
+  start-offline.cmd / .sh   Start the built jar (builds it on the first run)
   open-schohub.cmd          Open the site, starting the server first if needed
   stop-schohub.cmd          Stop the server
   start-schohub-hidden.vbs  Hidden start-up launcher (Windows Startup shortcut)
