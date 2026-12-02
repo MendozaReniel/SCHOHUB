@@ -17,9 +17,11 @@ setlocal EnableExtensions
 set "JH="
 set "JE="
 
-call :try "%~dp0.tools\jdk-17.0.21+9"
-if defined JE goto done
-call :try "%~dp0.tools\jdk17"
+rem  Any folder that install-jdk.cmd extracted here, whatever version
+rem  the download happened to be (the name includes the build number).
+for /d %%D in ("%~dp0.tools\jdk*") do (
+    if not defined JE call :try "%%~fD"
+)
 if defined JE goto done
 if defined JAVA_HOME call :try "%JAVA_HOME%"
 if defined JE goto done
