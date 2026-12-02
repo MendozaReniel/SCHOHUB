@@ -54,9 +54,11 @@ rem ------------------------------------------------------------------
 :major
 set "MAJOR="
 set "VER="
-for %%R in ("%~dp1..") do set "HOME=%%~fR"
-if exist "%HOME%\release" (
-  for /f "tokens=2 delims==" %%v in ('findstr /b /c:"JAVA_VERSION=" "%HOME%\release"') do set "VER=%%~v"
+rem  Do NOT reuse the name HOME: it is a real environment variable that
+rem  Maven and other tools rely on.
+for %%R in ("%~dp1..") do set "JDKHOME=%%~fR"
+if exist "%JDKHOME%\release" (
+  for /f "tokens=2 delims==" %%v in ('findstr /b /c:"JAVA_VERSION=" "%JDKHOME%\release"') do set "VER=%%~v"
 )
 if not defined VER call :major_run "%~1"
 if not defined VER exit /b

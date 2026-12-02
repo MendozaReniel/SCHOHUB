@@ -270,6 +270,15 @@ So a groupmate can clone or download the ZIP, double-click `open-schohub.cmd`, a
 site opens in the browser. The `.tools\` folder itself is still **not** uploaded to
 GitHub - it is created on each PC that needs it.
 
+> **First run takes a few minutes.** On a PC that has never built the project, the
+> Maven wrapper downloads Maven and all dependencies (about 100 MB) before the server
+> can start. `open-schohub.cmd` opens a visible build window and waits up to 15 minutes;
+> do not close that window. Later starts take a few seconds.
+>
+> **Open the site through the launcher, not by double-clicking `index.html`.** Opened as
+> a plain file, the pages have no server behind them, so the stylesheet, the scripts and
+> `/api/...` calls cannot load and the page appears blank or unstyled.
+
 > Downloading the repository as a **ZIP** works the same as cloning. `.gitattributes`
 > keeps the `.cmd` files in Windows (CRLF) line endings, because batch files with
 > Unix line endings break on labels and `goto`.
@@ -417,9 +426,10 @@ Screenshots of the six pages are stored in the `screenshots/` folder:
    municipality, and the barangay list only covers the city's 105 barangays.
 7. **Notification of match changes is manual.** If a student edits their profile, the
    dashboard must be reopened to see the updated matches.
-8. **Local, single-computer deployment.** The database is one H2 file, so the system is
-   meant to run on one machine (or be copied with the server stopped); it is not deployed
-   to a public web host.
+8. **The shipped setup is a single-computer deployment.** By default the database is one
+   H2 file, so the system runs on one machine (or is copied with the server stopped).
+   `share-to-internet.cmd` gives a temporary public link while that machine stays on and
+   connected; a permanent, always-on deployment is not configured by default.
 9. **The H2 database console is enabled** at `/h2-console`, which is convenient for the
    demonstration but must be disabled or protected before any real deployment.
 10. **No automated tests.** Verification during development was done manually through the
