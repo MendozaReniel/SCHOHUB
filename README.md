@@ -148,6 +148,19 @@ and both are validated again on the server.
   documents and provider link without logging in.
 - Catalog filters by keyword, provider type and education level.
 
+### Running and sharing the site
+- **One command on a new PC:** `open-schohub.cmd` finds a JDK 17+ or downloads a portable
+  one into `.tools\`, builds the jar with the bundled Maven wrapper, starts the server and
+  opens the browser. Maven does not have to be installed.
+- **Offline start:** `start-offline.cmd` (Windows) and `./start-offline.sh` run the built
+  jar, so the site opens on a PC with no internet connection.
+- **Public demo link:** `share-to-internet.cmd` publishes the running site through a free
+  Cloudflare tunnel and prints an `https://…trycloudflare.com` address, so a classmate,
+  the instructor or a phone can open SchoHub without downloading the repository,
+  installing Java or changing the firewall.
+- **Same-network access:** the server listens on all interfaces, so other devices on the
+  same Wi-Fi can open the site at `http://<this-PC>:8080` (never `localhost` there).
+
 ---
 
 ## 7. Technologies Used
@@ -264,6 +277,47 @@ GitHub - it is created on each PC that needs it.
 The easiest way on Windows is the **SchoHub** shortcut on the Desktop (or
 `open-schohub.cmd`): it starts the server in the background only if it is not already
 running, waits for it to answer, then opens **http://localhost:8080** in the browser.
+
+### Option D — No internet at all (flash drive)
+
+Copy the whole project folder from a PC where it already ran — including
+`target\schohub-backend-1.0.0.jar` and `.tools\`, which git ignores — then double-click
+`start-offline.cmd` on the second PC. Nothing is downloaded.
+
+### Option E — A public link, so nobody has to download anything
+
+SchoHub is a Java/Spring Boot application, so it always has to run on some computer.
+The way to let other people open it *without downloading or installing anything* is to
+keep it running on one PC and publish that PC's port through a free tunnel:
+
+1. Start the site on that PC: `open-schohub.cmd` (it listens on `http://localhost:8080`).
+2. Run **`share-to-internet.cmd`**. The first time it downloads Cloudflare's
+`cloudflared.exe` (about 35 MB) into `.tools\`, then prints a public address such as
+`https://calm-river-1234.trycloudflare.com`.
+3. Send that address. It opens on any phone or PC, on any network, with no Java, no
+repository and no firewall change, because the connection goes *out* from your PC.
+4. Press a key (or close the window) to stop sharing; the address stops working.
+
+Limits you should know for the demo:
+
+- The PC that runs the server must stay on and connected.
+- The address is random and different every time you start it.
+- Cloudflare limits how many link-less tunnels can be opened in a short time. If the
+window says `429` in `logs\tunnel.log`, wait a minute and run it again.
+- Anyone who has the link can use the site, including the H2 console at `/h2-console`.
+  For a public demo, set `spring.h2.console.enabled=false` in
+  `src/main/resources/application.properties` first.
+- For a permanent address, the same jar has to be deployed to a Java host (for example
+  Render or Railway). Freebuff Sites cannot run Java servers. Those hosts use an
+  ephemeral disk, so the H2 accounts reset on each restart.
+
+### If a device still cannot connect
+
+- `localhost` on a phone or a second PC means *that device itself*, which is why it says
+  "Unable to connect". Use the tunnel link, or the first PC's own `http://<address>:8080`.
+- If the server never starts, run `start-offline.cmd` in a visible window: it prints the
+  real error. Building the jar needs an internet connection the first time.
+- Windows Firewall can block the first incoming connection; allow "Java" when Windows asks.
 
 ### Starting automatically at Windows login (developer machine only)
 
@@ -390,6 +444,13 @@ Screenshots of the six pages are stored in the `screenshots/` folder:
 9. **Automated tests** (unit tests for the 13 rules and integration tests for the API).
 10. **Deploy to a hosted server** with HTTPS and a production database (MySQL or
     PostgreSQL), and disable the H2 console.
+11. **Share button inside the website** that starts the tunnel itself and shows the
+    temporary public address, instead of running a batch file.
+12. **Permanent hosting** on a Java host (Render, Railway) with PostgreSQL, so the address
+    is stable and the accounts survive restarts — the H2 file database is wiped on hosts
+    with an ephemeral disk.
+13. **Single downloadable demo package** that bundles the jar with a portable JDK, so a
+    demonstration PC needs no internet at all.
 
 ---
 
@@ -508,6 +569,7 @@ SchoHub/
   start-offline.cmd / .sh   Start the built jar (builds it on the first run)
   open-schohub.cmd          Open the site, starting the server first if needed
   stop-schohub.cmd          Stop the server
+  share-to-internet.cmd     Publish a public https link through a Cloudflare tunnel
   start-schohub-hidden.vbs  Hidden start-up launcher (Windows Startup shortcut)
   edit-database.cmd         Menu tool that edits the accounts in the database
 ```
